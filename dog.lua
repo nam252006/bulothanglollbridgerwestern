@@ -1141,9 +1141,31 @@ end
 
         -- thêm RMod ngay bên dưới
         local RMod = (function()
-            local Rayfield = gethui():WaitForChild("Rayfield"):WaitForChild("Main")
-local TabList = Rayfield:WaitForChild("TabList")
-local Elements = Rayfield:WaitForChild("Elements")
+    -- Chờ Rayfield GUI tồn tại (tối đa 30s)
+    local rayfieldGui = nil
+    for i = 1, 60 do
+        rayfieldGui = gethui():FindFirstChild("Rayfield")
+        if rayfieldGui then break end
+        task.wait(0.5)
+    end
+    if not rayfieldGui then
+        warn("RMod: Rayfield GUI không tìm thấy sau 30s")
+        return {}
+    end
+
+    local Rayfield = rayfieldGui:WaitForChild("Main", 10)
+    if not Rayfield then
+        warn("RMod: Rayfield.Main không tìm thấy")
+        return {}
+    end
+
+    local TabList = Rayfield:WaitForChild("TabList", 10)
+    local Elements = Rayfield:WaitForChild("Elements", 10)
+
+    if not TabList or not Elements then
+        warn("RMod: TabList hoặc Elements không tìm thấy")
+        return {}
+    end
 
 local TemplateElements = Elements:WaitForChild("Template")
 
