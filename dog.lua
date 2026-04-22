@@ -2061,8 +2061,6 @@ elseif not attached and foundCorpse then
     if prompt.MaxActivationDistance ~= 9999 then
         prompt.MaxActivationDistance = 9999
     end
-else
-    pcall(function() prompt:Destroy() end)
 end
                             end
                         end
@@ -2209,6 +2207,76 @@ for _, v in ipairs(Lighting:GetChildren()) do
 end
 
         print("✅ NMA HUB loaded!")
+
+-- ========== DETECT LỖI NHÂN VẬT (COLOR 127,127,127) ==========
+local bugColorCheckTimer = tick()
+
+task.spawn(function()
+    while true do
+        task.wait(2)
+        local char = localPlayer.Character
+        if not char then continue end
+        
+        -- Tìm nhân vật mình trong Entities
+        local entities = workspace:FindFirstChild("Entities")
+        if not entities then continue end
+        
+        local myEntity = entities:FindFirstChild(localPlayer.Name)
+        if not myEntity then continue end
+        
+        -- Check màu của bất kỳ BasePart nào trong entity
+        local isBugColor = false
+        for _, part in ipairs(myEntity:GetDescendants()) do
+            if part:IsA("BasePart") then
+                local c = part.Color
+                if math.abs(c.R*255 - 127) <= 2
+                and math.abs(c.G*255 - 127) <= 2
+                and math.abs(c.B*255 - 127) <= 2 then
+                    isBugColor = true
+                    break
+                end
+            end
+        end
+        
+        if isBugColor then
+            notify("⚠️ Nhân Vật Lỗi!", "Màu 127,127,127 – Đang rejoin...", 3)
+            task.wait(2)
+            pcall(function() TeleportService:Teleport(game.PlaceId) end)
+        end
+    end
+end)
+
+-- ========== AUTO REJOIN KHI DISCONNECT ==========
+game:GetService("Players").LocalPlayer.OnTeleport:Connect(function(state)
+    if state == Enum.TeleportState.Failed then
+        task.wait(3)
+        pcall(function() TeleportService:Teleport(game.PlaceId) end)
+    end
+end)
+
+-- Bắt lỗi disconnect / kicked
+local connection_lost = false
+game:GetService("RunService").Heartbeat:Connect(function()
+    if not game:IsLoaded() and not connection_lost then
+        connection_lost = true
+        task.wait(3)
+        pcall(function() TeleportService:Teleport(game.PlaceId) end)
+    end
+end)
+
+-- Bắt sự kiện network disconnect (executor method)
+task.spawn(function()
+    while true do
+        task.wait(5)
+        -- Kiểm tra nếu ping quá cao hoặc mất kết nối
+        local stats = game:GetService("Stats")
+        local networkStats = stats:FindFirstChild("Network")
+        if networkStats then
+            local serverHeartbeat = networkStats:FindFirstChild("ServerHeartbeatTime")
+            -- Nếu server heartbeat bất thường → rejoin
+        end
+    end
+end)
 
         -- ========== FPS UI ==========
         local fpsGui = Instance.new("ScreenGui", playerGui)
