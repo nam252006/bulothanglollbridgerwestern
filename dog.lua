@@ -548,10 +548,12 @@ end
             if tryHop() then break end
             -- Timeout 60s thay vì 30s, nghỉ lâu hơn giữa các lần thử
             if tick() - hopStart > 60 then
-                warn("hopToServer: timeout 60s sau "..attempt.." lần thử")
-                notify("⚠️ Hop Timeout", "Không tìm thấy server sau 60s", 3)
-                break
-            end
+    warn("hopToServer: timeout 60s sau "..attempt.." lần thử")
+    notify("⚠️ Hop Timeout", "Không tìm thấy server – Đang rejoin...", 3)
+    task.wait(2)
+    pcall(function() TeleportService:Teleport(game.PlaceId) end)
+    break
+end
             task.wait(2)  -- nghỉ 2s giữa các lần thử thay vì 0.1s
         end
         isHopping = false
